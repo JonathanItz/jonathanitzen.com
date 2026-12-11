@@ -108,8 +108,9 @@ export const profile = {
     text: 'Have a project in mind, or just want to compare notes? I\'d be glad to hear from you.'
   },
 
-  /** To add email: { label: 'Email', href: 'mailto:you@example.com', icon: 'i-lucide-mail' } */
+  /** The first link is the highlighted button. */
   links: [
+    { label: 'hello@jonathanitzen.com', href: 'mailto:hello@jonathanitzen.com', icon: 'i-lucide-mail' },
     { label: 'GitHub', href: 'https://github.com/JonathanItz', icon: 'i-simple-icons-github' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jonathan-itzen/', icon: 'i-simple-icons-linkedin' }
   ] as ContactLink[]

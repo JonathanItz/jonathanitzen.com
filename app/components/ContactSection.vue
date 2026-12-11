@@ -48,7 +48,7 @@ const year = new Date().getFullYear()
             v-for="(link, index) in profile.links"
             :key="link.label"
             :href="link.href"
-            target="_blank"
+            :target="link.href.startsWith('mailto:') ? undefined : '_blank'"
             rel="noopener"
             data-panel-button
             class="group inline-flex h-13 items-center gap-2.5 rounded-full px-6 font-medium transition duration-300 ease-out-quint active:scale-[0.97]"
