@@ -17,15 +17,22 @@ const sizes = {
 /* A 20px-wide preview that sits behind the photo until it has loaded. */
 const preview = 'url(data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAwCdASoUABAAPu1iqU2ppaOiMAgBMB2JZQC+SCHaWOiDBoyDmUAA/q6N4FBFScUQpyvnHOAvFD18fKlErKgQ1fet8wVCUEjUfCGF0pYVMH8d0lykpOfOnZTazJmwAAA=)'
 
+/* The depth map that goes with each crop, for DepthPhoto. */
+const depthFor = (src: string) => `/img/jon-${src.includes('-tall-') ? 'tall' : 'wide'}-depth.webp`
+
 /*
-  The photo tilts like a card under a mouse pointer. Each frame eases the lean
-  toward the pointer and hands it to CSS as --tilt-x and --tilt-y, which the
-  tilt utilities in main.css turn into the rotation.
+  The photo tilts like a card under a mouse pointer, and what is in it shifts
+  with depth as if the card were a window. Each frame eases the lean toward the
+  pointer, then hands it to CSS as --tilt-x and --tilt-y, which the tilt
+  utilities in main.css turn into the rotation, and to DepthPhoto, which
+  redraws the photo from that side. lift is 1 while the pointer is over the
+  photo and 0 at rest.
 */
 const tilt = useTemplateRef<HTMLElement>('tilt')
-const target = { x: 0, y: 0 }
-const current = { x: 0, y: 0 }
-const axes = ['x', 'y'] as const
+const depth = useTemplateRef('depth')
+const target = { x: 0, y: 0, lift: 0 }
+const current = { x: 0, y: 0, lift: 0 }
+const axes = ['x', 'y', 'lift'] as const
 let frame = 0
 let last = 0
 
@@ -52,6 +59,7 @@ function step(now: number) {
 
   el.style.setProperty('--tilt-x', current.x.toFixed(4))
   el.style.setProperty('--tilt-y', current.y.toFixed(4))
+  depth.value?.look(current.x, current.y, current.lift)
 
   frame = settled ? 0 : requestAnimationFrame(step)
 }
@@ -69,12 +77,14 @@ function lean(event: PointerEvent) {
   const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
   target.x = Math.min(1, Math.max(-1, (event.clientX - box.left) / box.width * 2 - 1))
   target.y = Math.min(1, Math.max(-1, (event.clientY - box.top) / box.height * 2 - 1))
+  target.lift = 1
   run()
 }
 
 function rest() {
   target.x = 0
   target.y = 0
+  target.lift = 0
   run()
 }
 
@@ -151,43 +161,51 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
             :style="{ backgroundImage: preview }"
           >
             <div class="absolute inset-0 enter-unveil [--enter-delay:150]">
-              <picture class="block size-full enter-settle [--enter-delay:150]">
-                <source
-                  media="(min-width: 1024px)"
-                  type="image/avif"
-                  :srcset="srcset('tall', 'avif')"
-                  :sizes="sizes.tall"
-                  width="960"
-                  height="1200"
+              <div class="size-full enter-settle [--enter-delay:150]">
+                <DepthPhoto
+                  ref="depth"
+                  :depth-for="depthFor"
+                  class="parallax size-full"
                 >
-                <source
-                  media="(min-width: 1024px)"
-                  type="image/webp"
-                  :srcset="srcset('tall', 'webp')"
-                  :sizes="sizes.tall"
-                  width="960"
-                  height="1200"
-                >
-                <source
-                  type="image/avif"
-                  :srcset="srcset('wide', 'avif')"
-                  :sizes="sizes.wide"
-                >
-                <source
-                  type="image/webp"
-                  :srcset="srcset('wide', 'webp')"
-                  :sizes="sizes.wide"
-                >
-                <img
-                  :src="profile.photo.src"
-                  :alt="profile.photo.alt"
-                  :width="profile.photo.width"
-                  :height="profile.photo.height"
-                  fetchpriority="high"
-                  decoding="async"
-                  class="parallax size-full object-cover"
-                >
-              </picture>
+                  <picture class="block size-full">
+                    <source
+                      media="(min-width: 1024px)"
+                      type="image/avif"
+                      :srcset="srcset('tall', 'avif')"
+                      :sizes="sizes.tall"
+                      width="960"
+                      height="1200"
+                    >
+                    <source
+                      media="(min-width: 1024px)"
+                      type="image/webp"
+                      :srcset="srcset('tall', 'webp')"
+                      :sizes="sizes.tall"
+                      width="960"
+                      height="1200"
+                    >
+                    <source
+                      type="image/avif"
+                      :srcset="srcset('wide', 'avif')"
+                      :sizes="sizes.wide"
+                    >
+                    <source
+                      type="image/webp"
+                      :srcset="srcset('wide', 'webp')"
+                      :sizes="sizes.wide"
+                    >
+                    <img
+                      :src="profile.photo.src"
+                      :alt="profile.photo.alt"
+                      :width="profile.photo.width"
+                      :height="profile.photo.height"
+                      fetchpriority="high"
+                      decoding="async"
+                      class="size-full object-cover"
+                    >
+                  </picture>
+                </DepthPhoto>
+              </div>
             </div>
           </div>
         </div>

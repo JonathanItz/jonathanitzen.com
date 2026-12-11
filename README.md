@@ -19,17 +19,20 @@ All the text, projects and links live in [`app/data/profile.ts`](app/data/profil
 | `app/components/SiteHeader.vue` | Nav with the sliding pill and scroll-spy |
 | `app/components/ThemeToggle.vue` | Light/dark switch (circular view transition) |
 | `app/components/ContourField.vue` | The animated contour lines (canvas, marching squares) |
+| `app/components/DepthPhoto.vue` | The depth in the hero photo under a mouse pointer (WebGL) |
 | `app/assets/css/main.css` | Fonts, colours, type and motion utilities |
 
 Colours are the `moss` scale and the `--ui-*` tokens at the top of `main.css`; the primary and neutral palettes are picked in `app/app.config.ts`.
 
 ## The photo
 
-The original is `public/jonathan.jpg`. The page serves resized AVIF/WebP copies from `public/img`. After replacing the photo, rebuild them:
+The original is `public/jonathan.jpg`. The page serves resized AVIF/WebP copies from `public/img`, along with a depth map for each crop (`jon-*-depth.webp`: white is near, black is far) that lets the photo shift with the pointer as if it had depth. After replacing the photo, rebuild them all:
 
 ```bash
-./scripts/photo.sh   # needs ffmpeg, cwebp and avifenc
+./scripts/photo.sh   # needs ffmpeg, cwebp, avifenc and uv
 ```
+
+The depth maps come from `scripts/depth.py`, which estimates depth with the Depth Anything V2 Small model. Its first run downloads the model, about 100 MB.
 
 The script prints a new preview string to paste into `HeroSection.vue`, and has a `TALL_CROP` setting for the desktop crop.
 
