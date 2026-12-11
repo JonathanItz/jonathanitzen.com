@@ -70,9 +70,9 @@ const year = new Date().getFullYear()
       <footer class="border-t">
         <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-6 label-mono text-dimmed">
           <p>© {{ year }} {{ profile.name }}</p>
-          <p class="hidden md:block">
+          <!-- <p class="hidden md:block">
             Set in Fraunces, Public Sans &amp; DM Mono
-          </p>
+          </p> -->
           <NuxtLink
             :to="{ path: '/', hash: '#top' }"
             class="group inline-flex items-center gap-2 transition-colors duration-300"
