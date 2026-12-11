@@ -50,7 +50,7 @@ export const profile = {
   facts: [
     { label: 'On the web since', value: '2017' },
     { label: 'Works with', value: 'Node, Laravel, React, Vue' },
-    { label: 'Away from the desk', value: 'Climbing, skiing, good beer' }
+    { label: 'Away from the desk', value: 'Ski, watch movies, hang with friends' }
   ],
 
   /** Delete the array contents to hide the Work section. */
