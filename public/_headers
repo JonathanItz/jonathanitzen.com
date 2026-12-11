@@ -1,0 +1,15 @@
+# Response headers for the deployed site (Cloudflare Workers static assets).
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Build output is content-hashed, so it can be cached for good.
+/_nuxt/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Not hashed: cache for a while, but let a replaced file through eventually.
+/fonts/*
+  Cache-Control: public, max-age=2592000
+/img/*
+  Cache-Control: public, max-age=604800
