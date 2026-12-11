@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { profile } from '~/data/profile'
 
+// The browser chrome follows the site's theme, not the system's.
+const colorMode = useColorMode()
+
 useHead({
   meta: [
     { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-    { name: 'theme-color', content: '#F6F5EF', media: '(prefers-color-scheme: light)' },
-    { name: 'theme-color', content: '#0D100C', media: '(prefers-color-scheme: dark)' }
+    { name: 'theme-color', content: () => colorMode.value === 'dark' ? '#0D100C' : '#F6F5EF' }
   ],
   link: [
     { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }

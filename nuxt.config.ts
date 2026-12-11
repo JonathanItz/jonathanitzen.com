@@ -21,6 +21,14 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  // Light unless a visitor picks dark with the header switch, whatever their system is set to.
+  colorMode: {
+    preference: 'light',
+    // Not the module's default key: browsers that visited while the default was
+    // "system" have that saved under the old key, and it would outrank this one.
+    storageKey: 'theme'
+  },
+
   ui: {
     // Only ship the Nuxt UI theme for the colours and components the site uses.
     theme: {

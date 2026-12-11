@@ -322,6 +322,22 @@
   }
 }
 
+/*
+  The hero photo tilting like a card under the pointer. HeroSection.vue sets
+  --tilt-x and --tilt-y on the .tilt element: each runs from -1 to 1 across
+  the frame and is 0 at rest.
+*/
+@utility tilt {
+  perspective: 1100px;
+}
+
+/* The frame: the side under the pointer presses away, by up to 7 degrees. */
+@utility tilt-card {
+  transform:
+    rotateX(calc(var(--tilt-y, 0) * -7deg))
+    rotateY(calc(var(--tilt-x, 0) * 7deg));
+}
+
 /* Fades the hero contours out toward the copy and the fold. */
 @utility contour-mask {
   mask-image: radial-gradient(115% 85% at 78% 38%, black 18%, transparent 72%);

@@ -16,6 +16,69 @@ const sizes = {
 
 /* A 20px-wide preview that sits behind the photo until it has loaded. */
 const preview = 'url(data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAwCdASoUABAAPu1iqU2ppaOiMAgBMB2JZQC+SCHaWOiDBoyDmUAA/q6N4FBFScUQpyvnHOAvFD18fKlErKgQ1fet8wVCUEjUfCGF0pYVMH8d0lykpOfOnZTazJmwAAA=)'
+
+/*
+  The photo tilts like a card under a mouse pointer. Each frame eases the lean
+  toward the pointer and hands it to CSS as --tilt-x and --tilt-y, which the
+  tilt utilities in main.css turn into the rotation.
+*/
+const tilt = useTemplateRef<HTMLElement>('tilt')
+const target = { x: 0, y: 0 }
+const current = { x: 0, y: 0 }
+const axes = ['x', 'y'] as const
+let frame = 0
+let last = 0
+
+function step(now: number) {
+  const el = tilt.value
+  if (!el) {
+    frame = 0
+    return
+  }
+
+  const ease = 1 - Math.exp(-(now - last) / 110)
+  last = now
+
+  let settled = true
+  for (const axis of axes) {
+    const gap = target[axis] - current[axis]
+    if (Math.abs(gap) < 0.001) {
+      current[axis] = target[axis]
+    } else {
+      current[axis] += gap * ease
+      settled = false
+    }
+  }
+
+  el.style.setProperty('--tilt-x', current.x.toFixed(4))
+  el.style.setProperty('--tilt-y', current.y.toFixed(4))
+
+  frame = settled ? 0 : requestAnimationFrame(step)
+}
+
+function run() {
+  if (frame) return
+  last = performance.now()
+  frame = requestAnimationFrame(step)
+}
+
+function lean(event: PointerEvent) {
+  if (event.pointerType === 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+  // Where the pointer is across the frame, from -1 (left, top) to 1 (right, bottom).
+  const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  target.x = Math.min(1, Math.max(-1, (event.clientX - box.left) / box.width * 2 - 1))
+  target.y = Math.min(1, Math.max(-1, (event.clientY - box.top) / box.height * 2 - 1))
+  run()
+}
+
+function rest() {
+  target.x = 0
+  target.y = 0
+  run()
+}
+
+onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 
 <template>
@@ -77,47 +140,55 @@ const preview = 'url(data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAwCdASoU
 
       <figure class="lg:col-span-5">
         <div
-          class="relative aspect-4/3 overflow-hidden rounded-[1.75rem] bg-elevated bg-cover bg-position-[25%_50%] shadow-2xl ring-1 ring-default lg:aspect-4/5"
-          :style="{ backgroundImage: preview }"
+          ref="tilt"
+          class="tilt"
+          @pointermove="lean"
+          @pointerleave="rest"
+          @pointercancel="rest"
         >
-          <div class="absolute inset-0 enter-unveil [--enter-delay:150]">
-            <picture class="block size-full enter-settle [--enter-delay:150]">
-              <source
-                media="(min-width: 1024px)"
-                type="image/avif"
-                :srcset="srcset('tall', 'avif')"
-                :sizes="sizes.tall"
-                width="960"
-                height="1200"
-              >
-              <source
-                media="(min-width: 1024px)"
-                type="image/webp"
-                :srcset="srcset('tall', 'webp')"
-                :sizes="sizes.tall"
-                width="960"
-                height="1200"
-              >
-              <source
-                type="image/avif"
-                :srcset="srcset('wide', 'avif')"
-                :sizes="sizes.wide"
-              >
-              <source
-                type="image/webp"
-                :srcset="srcset('wide', 'webp')"
-                :sizes="sizes.wide"
-              >
-              <img
-                :src="profile.photo.src"
-                :alt="profile.photo.alt"
-                :width="profile.photo.width"
-                :height="profile.photo.height"
-                fetchpriority="high"
-                decoding="async"
-                class="parallax size-full object-cover"
-              >
-            </picture>
+          <div
+            class="relative tilt-card aspect-4/3 overflow-hidden rounded-[1.75rem] bg-elevated bg-cover bg-position-[25%_50%] shadow-2xl ring-1 ring-default lg:aspect-4/5"
+            :style="{ backgroundImage: preview }"
+          >
+            <div class="absolute inset-0 enter-unveil [--enter-delay:150]">
+              <picture class="block size-full enter-settle [--enter-delay:150]">
+                <source
+                  media="(min-width: 1024px)"
+                  type="image/avif"
+                  :srcset="srcset('tall', 'avif')"
+                  :sizes="sizes.tall"
+                  width="960"
+                  height="1200"
+                >
+                <source
+                  media="(min-width: 1024px)"
+                  type="image/webp"
+                  :srcset="srcset('tall', 'webp')"
+                  :sizes="sizes.tall"
+                  width="960"
+                  height="1200"
+                >
+                <source
+                  type="image/avif"
+                  :srcset="srcset('wide', 'avif')"
+                  :sizes="sizes.wide"
+                >
+                <source
+                  type="image/webp"
+                  :srcset="srcset('wide', 'webp')"
+                  :sizes="sizes.wide"
+                >
+                <img
+                  :src="profile.photo.src"
+                  :alt="profile.photo.alt"
+                  :width="profile.photo.width"
+                  :height="profile.photo.height"
+                  fetchpriority="high"
+                  decoding="async"
+                  class="parallax size-full object-cover"
+                >
+              </picture>
+            </div>
           </div>
         </div>
 
