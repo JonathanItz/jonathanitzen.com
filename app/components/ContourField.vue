@@ -4,7 +4,9 @@
  *
  * Each frame samples a noise field on a coarse grid and traces its contour
  * lines with marching squares. Every fifth line is drawn heavier, the way
- * index contours are on a real map, and the pointer pushes up a small hill.
+ * index contours are on a real map, and the pointer raises a low, wide swell
+ * that trails well behind it: the lines lean toward the pointer, they don't
+ * ring it.
  *
  * It only works while it is on screen, holds still for people who ask for
  * reduced motion, and has no dependencies.
@@ -21,7 +23,7 @@ const props = withDefaults(defineProps<{
   /** Drift speed. 0 draws a still map. */
   speed?: number
   seed?: number
-  /** Let the pointer raise a hill under it. */
+  /** Let the pointer raise a gentle swell that follows it. */
   interactive?: boolean
 }>(), {
   cell: 10,
@@ -48,8 +50,14 @@ onMounted(() => {
     || getComputedStyle(el).getPropertyValue('--ui-color-primary-500').trim()
     || '#668454'
 
-  const HILL_RADIUS = 150
-  const HILL_HEIGHT = 0.55
+  // The swell stays under two contour intervals high, so it bends the lines
+  // near the pointer without stacking rings around it.
+  const HILL_RADIUS = 260
+  const HILL_HEIGHT = 0.14
+  // Share of the remaining distance covered per frame. Low, so the swell
+  // drifts after the pointer over a second or two.
+  const HILL_FOLLOW = 0.03
+  const HILL_FADE = 0.025
   const FRAME_MS = 1000 / 30
 
   let width = 0
@@ -198,9 +206,9 @@ onMounted(() => {
     last = now
 
     time += Math.min(elapsed, 100) / 1000 * 0.03 * props.speed
-    hill.x += (hill.targetX - hill.x) * 0.12
-    hill.y += (hill.targetY - hill.y) * 0.12
-    hill.strength += (hill.target - hill.strength) * 0.07
+    hill.x += (hill.targetX - hill.x) * HILL_FOLLOW
+    hill.y += (hill.targetY - hill.y) * HILL_FOLLOW
+    hill.strength += (hill.target - hill.strength) * HILL_FADE
     draw()
   }
 
