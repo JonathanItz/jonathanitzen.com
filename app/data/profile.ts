@@ -17,6 +17,11 @@ export interface SiteLink {
   href: string
 }
 
+export interface SkillGroup {
+  label: string
+  items: string[]
+}
+
 export interface ContactLink extends SiteLink {
   /** Any icon from https://icones.js.org (lucide or simple-icons sets are installed). */
   icon: string
@@ -43,24 +48,34 @@ export const profile = {
   },
 
   about: [
-    'I\'ve worked on the web since 2017, as the web developer at Happy Medium and as a software engineer at Kreg Tool Company. Along the way I\'ve built or worked on sites for Kreg Tool, Kreg Academy and The Art of Education University.',
-    'Outside of work I like rock climbing, skiing, video games, reading, good beer and time with friends.'
+    'I\'ve worked on the web since 2017. I\'m currently at CaskX, building caskx.com and Barrel Pick, two platforms for owning barrels of whiskey. Before that I was a software engineer at Kreg Tool Company and the web developer at Happy Medium, working on sites for Kreg Tool, Kreg Academy and The Art of Education University.',
+    'I like owning a project end to end, from the first sketch through to deployment, along with the less glamorous work in between: checkout flows, integrations and the middleware that ties systems together.'
   ],
 
   facts: [
     { label: 'On the web since', value: '2017' },
-    { label: 'Works with', value: 'Node, Laravel, React, Vue' },
-    { label: 'Away from the desk', value: 'Ski, travel, watch movies, hang with friends/family' }
+    { label: 'Works with', value: 'PHP, Laravel, NodeJS, React, Vue' },
+    { label: 'Away from the desk', value: 'Ski, rock climb, play video games, travel, watch movies, drink good wine, hang with friends/family' }
   ],
+
+  /** Shown under the About text. Delete the array contents to hide it. */
+  skills: [
+    {
+      label: 'Front end',
+      items: ['JavaScript', 'TypeScript', 'React', 'NextJS', 'Vue', 'Redux', 'AlpineJS', 'jQuery', 'HTML', 'CSS', 'SCSS', 'TailwindCSS', 'Bootstrap', 'Blade', 'Livewire', 'Twig']
+    },
+    {
+      label: 'Back end',
+      items: ['PHP', 'Laravel', 'Symfony', 'NodeJS', 'Express', 'C#', 'MySQL', 'MongoDB', 'Redis', 'REST APIs', 'WordPress', 'Drupal', 'Pimcore', 'Salesforce Commerce Cloud']
+    },
+    {
+      label: 'Tools & platforms',
+      items: ['AWS', 'DigitalOcean', 'Cloudflare', 'Linux', 'Apache', 'Forge', 'Ploi', 'ServerPilot', 'Git', 'GitHub', 'Bitbucket', 'Jira', 'Figma', 'Photoshop', 'Illustrator', 'SEO']
+    }
+  ] as SkillGroup[],
 
   /** Delete the array contents to hide the Work section. */
   projects: [
-    {
-      title: 'CaskX',
-      description: 'A platform for investing in barrels of bourbon, Scotch and American whiskey from distilleries in the US and Scotland, with an online portal for owners.',
-      tags: ['WordPress'],
-      href: 'https://caskx.com'
-    },
     {
       title: 'Barrel Pick',
       description: 'A platform for buying and owning full barrels of bourbon from partner distilleries. Owners pick a barrel, sample it as it ages, and decide when to bottle it.',
@@ -68,15 +83,32 @@ export const profile = {
       href: 'https://barrelpick.com'
     },
     {
+      title: 'CaskX',
+      description: 'A platform for investing in barrels of bourbon, Scotch and American whiskey from distilleries in the US and Scotland, with an online portal for owners.',
+      tags: ['WordPress'],
+      href: 'https://caskx.com'
+    },
+    {
+      title: 'Cask Exchange',
+      description: 'An online exchange where licensed distilleries, wholesalers and brands buy and sell barrels of bourbon and casks of Scotch. Sellers list at an ask, buyers bid, and matched trades settle through escrow. I led the project from scoping through launch, shaping the roadmap and requirements, coordinating design and engineering, and keeping stakeholders aligned on priorities and timelines.',
+      tags: ['Product leadership', 'Project management'],
+      href: 'https://platform.caskexchange.com'
+    },
+    {
+      title: 'BarkPass',
+      description: 'Mobile-first software for pet licensing and dog park management, used by cities, counties and private dog parks. Working directly with the founder, I planned, designed and built new features.',
+      href: 'https://barkpass.com'
+    },
+    {
       title: 'Kreg Tool',
-      description: 'The leading DIY woodworking company. I helped develop and maintain the site, improving the cart, checkout, product, category and listing pages, and built middleware connecting internal apps and services.',
-      tags: ['Salesforce Commerce Cloud', 'NodeJS', 'Laravel / PHP', 'TailwindCSS', 'AlpineJS'],
+      description: 'The leading DIY woodworking company. On kregtool.com I added Google Pay, Apple Pay and Affirm to checkout, built a rewards program, and reworked the cart, checkout and product pages. Behind the scenes I wrote the APIs and middleware connecting our PHP, Salesforce Commerce Cloud and NodeJS systems, and built a product information management system used across the company.',
+      tags: ['Salesforce Commerce Cloud', 'NodeJS', 'React', 'Laravel / PHP', 'TailwindCSS', 'AlpineJS'],
       href: 'https://kregtool.com'
     },
     {
       title: 'Kreg Academy',
-      description: 'An online learning platform for DIY woodworkers, with on-demand video behind a paywall tied to kregtool.com accounts. I helped lead development end to end, from concept and design to deployment.',
-      tags: ['NextJS', 'WordPress', 'TailwindCSS', 'Salesforce Commerce Cloud'],
+      description: 'An online learning platform for DIY woodworkers, with on-demand video behind a paywall tied to kregtool.com accounts. I led development end to end, from concept and design to deployment, pairing a React front end with Laravel and designing the database behind it.',
+      tags: ['NextJS', 'Laravel', 'WordPress', 'TailwindCSS', 'Salesforce Commerce Cloud'],
       href: 'https://www.kregtool.com/academy'
     },
     {
@@ -87,7 +119,7 @@ export const profile = {
     },
     {
       title: 'The Art of Education University',
-      description: 'An online art university, home to a master\'s in art, the PRO skills-learning platform and FLEX. I helped develop and maintain the site.',
+      description: 'An online art university, home to a master\'s in art, the PRO skills-learning platform and FLEX. I helped develop and maintain the site, and built a custom LMS plugin from scratch that connects it to Brightspace.',
       tags: ['WordPress', 'SCSS'],
       href: 'https://theartofeducation.edu/'
     }

@@ -47,6 +47,30 @@ const words = lead.split(/\s+/).filter(Boolean)
             {{ paragraph }}
           </p>
         </div>
+
+        <div
+          v-if="profile.skills.length"
+          class="mt-16 grid gap-x-10 gap-y-10 sm:grid-cols-3 lg:mt-20"
+        >
+          <div
+            v-for="group in profile.skills"
+            :key="group.label"
+            class="reveal border-t border-default pt-4"
+          >
+            <h3 class="label-mono text-dimmed">
+              {{ group.label }}
+            </h3>
+            <ul class="mt-5 flex flex-wrap gap-1.5">
+              <li
+                v-for="skill in group.items"
+                :key="skill"
+                class="rounded-full border border-muted px-2.5 py-1 font-mono text-[0.6875rem]/none text-toned"
+              >
+                {{ skill }}
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   </section>
