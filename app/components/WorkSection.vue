@@ -30,7 +30,7 @@ function address(href: string) {
           </h2>
         </div>
         <p class="reveal label-mono text-dimmed">
-          {{ number(profile.projects.length) }} projects
+          {{ number(profile.projects.length - 1) }} projects
         </p>
       </div>
 
