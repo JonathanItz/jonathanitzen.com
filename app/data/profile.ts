@@ -97,6 +97,7 @@ export const profile = {
     {
       title: 'BarkPass',
       description: 'Mobile-first software for pet licensing and dog park management, used by cities, counties and private dog parks. Working directly with the founder, I planned, designed and built new features.',
+      tags: ['Laravel', 'Livewire'],
       href: 'https://barkpass.com'
     },
     {
